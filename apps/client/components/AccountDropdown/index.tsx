@@ -35,7 +35,15 @@ import { useRouter } from "next/router";
 import { deleteCookie, getCookie } from "cookies-next";
 
 export function AccountDropdown() {
-  const { user } = useUser();
+  const { user, loading, logout } = useUser();
+
+  if (loading || !user) {
+    return (
+      <Button variant="outline" size="sm" className="h-[32px]">
+        <div className="h-4 w-16 bg-muted animate-pulse rounded"></div>
+      </Button>
+    );
+  }
 
   const router = useRouter();
 
@@ -137,7 +145,7 @@ function goToLogin() {
           onClick={goToLogin}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Sign in</span>
+          <span>Log out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

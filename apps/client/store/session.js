@@ -10,30 +10,94 @@ if (process.env.NEXT_PUBLIC_POSTHOG) {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG);
 }
 
-// Mock user untuk guest (TIDAK PUNYA AKSES ADMIN)
-const mockUser = {
-  id: 'guest-123',
-  name: 'Guest User',
-  email: 'guest@example.com',
-  isAdmin: false, // PENTING: Guest BUKAN admin
-  role: 'guest',
-  external_user: false,
-  notifcations: [],
-  language: 'en'
-};
+// AUTO-LOGIN sebagai client guest yang sudah ada di database
+// GANTI credential ini dengan akun client yang sudah Anda buat
+const GUEST_CLIENT_EMAIL = "guest@seamolec.org"; // Ganti dengan email client Anda
+const GUEST_CLIENT_PASSWORD = "guest123"; // Ganti dengan password client Anda
 
 export const SessionProvider = ({ children }) => {
   const router = useRouter();
-  const [user, setUser] = useState(mockUser); // Default ke guest
+  const [user, setUser] = useState({
+    id: 'loading',
+    name: 'Loading...',
+    email: '',
+    isAdmin: false,
+    role: 'guest',
+    external_user: false,
+    notifcations: [],
+    language: 'en'
+  })
   const [loading, setLoading] = useState(true);
+
+  const autoLoginAsGuest = async () => {
+    try {
+      console.log("Auto-logging in as guest client...");
+      
+      const response = await fetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          email: GUEST_CLIENT_EMAIL, 
+          password: GUEST_CLIENT_PASSWORD 
+        }),
+      });
+      
+      const res = await response.json();
+      
+      if (res.user && res.token) {
+        // Set token untuk auto-login
+        setCookie("session", res.token);
+        
+        setUser({
+          id: res.user.id,
+          name: res.user.name,
+          email: res.user.email,
+          isAdmin: false, // Guest client BUKAN admin
+          role: res.user.role || 'client',
+          external_user: res.user.external_user || false,
+          notifcations: res.user.notifications || [],
+          language: res.user.language || 'en',
+        });
+        
+        console.log("Auto-login successful as guest client:", res.user.name);
+      } else {
+        console.error("Auto-login failed - guest account not found or invalid");
+        // Fallback ke mock user jika auto-login gagal
+        setUser({
+          id: 'guest-fallback',
+          name: 'Guest User',
+          email: 'guest@example.com',
+          isAdmin: false,
+          role: 'guest',
+          external_user: false,
+          notifcations: [],
+          language: 'en'
+        });
+      }
+    } catch (error) {
+      console.error("Error auto-login as guest:", error);
+      // Fallback ke mock user
+      setUser({
+        id: 'guest-fallback',
+        name: 'Guest User',
+        email: 'guest@example.com',
+        isAdmin: false,
+        role: 'guest',
+        external_user: false,
+        notifcations: [],
+        language: 'en'
+      });
+    }
+    
+    setLoading(false);
+  };
 
   const fetchUserProfile = async () => {
     const token = getCookie("session");
     
-    // HANYA fetch jika ada token
-    if (token && token !== 'mock-session-token-12345') {
+    if (token) {
       try {
-        const response = await fetch(`/api/v1/auth/profile`, {
+        const response = await fetch("/api/v1/auth/profile", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -45,39 +109,35 @@ export const SessionProvider = ({ children }) => {
           const res = await response.json();
           
           if (res.user) {
-            // Set user dari API dengan isAdmin yang benar
             setUser({
               id: res.user.id,
               name: res.user.name,
               email: res.user.email,
-              isAdmin: res.user.isAdmin === true || res.user.role === 'admin', // PERBAIKAN: Cek isAdmin DAN role
+              isAdmin: res.user.isAdmin === true || res.user.role === 'admin',
               role: res.user.role,
               external_user: res.user.external_user || false,
               notifcations: res.user.notifications || [],
               language: res.user.language || 'en',
             });
-            console.log("User loaded from API:", res.user); // DEBUG
+            console.log("User profile loaded:", res.user.name);
           } else {
-            // Response tidak valid, kembali ke guest
-            console.log("Invalid API response, using guest");
+            // Token invalid, auto-login sebagai guest
             deleteCookie("session");
-            setUser(mockUser);
+            await autoLoginAsGuest();
           }
         } else {
-          // Token invalid atau expired, kembali ke guest
-          console.log("Token invalid, using guest");
+          // Token expired/invalid, auto-login sebagai guest
           deleteCookie("session");
-          setUser(mockUser);
+          await autoLoginAsGuest();
         }
       } catch (error) {
         console.error("Error fetching user profile:", error);
         deleteCookie("session");
-        setUser(mockUser);
+        await autoLoginAsGuest();
       }
     } else {
-      // Tidak ada token atau token mock, gunakan guest
-      console.log("No valid token, using guest user");
-      setUser(mockUser);
+      // Tidak ada token, auto-login sebagai guest
+      await autoLoginAsGuest();
     }
     
     setLoading(false);
@@ -87,10 +147,10 @@ export const SessionProvider = ({ children }) => {
     fetchUserProfile();
   }, []);
 
-  // Fungsi logout untuk kembali ke guest
-  const logout = () => {
+  // Fungsi logout untuk kembali ke guest client
+  const logout = async () => {
     deleteCookie("session");
-    setUser(mockUser);
+    await autoLoginAsGuest();
     router.push("/");
   };
 
