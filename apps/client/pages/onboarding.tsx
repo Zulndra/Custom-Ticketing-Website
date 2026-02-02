@@ -31,11 +31,10 @@ export default function Home() {
           <div className="flex justify-between items-center">
             <div className="flex flex-col">
               <h1 className="text-2xl text-foreground font-bold">
-                Peppermint{" "}
+                SEAMOLEC{" "}
               </h1>
               <p className="text-foreground">
-                Welcome to Peppermint! A fully open sourced ticket management
-                system.
+                Welcome to SEAMOLEC Ticketing! Contact us if tou have an issue.
               </p>
             </div>
           </div>

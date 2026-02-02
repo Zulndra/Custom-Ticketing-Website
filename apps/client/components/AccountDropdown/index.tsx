@@ -39,20 +39,12 @@ export function AccountDropdown() {
 
   const router = useRouter();
 
-  async function logout() {
-    const res = await fetch(`/api/v1/auth/user/${user.id}/logout`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${getCookie("session")}`,
-      },
-    }).then((res) => res.json());
+function goToLogin() {
+  deleteCookie("session");
+  router.push("/auth/login");
+}
 
-    if (res.success) {
-      deleteCookie("session");
-      location.reload();
-    }
-  }
+
 
   return (
     <DropdownMenu>
@@ -126,16 +118,14 @@ export function AccountDropdown() {
           onClick={() =>
             router.push("https://github.com/Peppermint-Lab/peppermint")
           }
+        // >
+        //   <Github className="mr-2 h-4 w-4" />
+        //   <span>GitHub</span>
+        // </DropdownMenuItem>
+        // <DropdownMenuItem
+        //   className="hover:cursor-pointer"
+        //   onClick={() => router.push("https://discord.gg/XDxnWxCqnc")}
         >
-          <Github className="mr-2 h-4 w-4" />
-          <span>GitHub</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className="hover:cursor-pointer"
-          onClick={() => router.push("https://discord.gg/XDxnWxCqnc")}
-        >
-          <LifeBuoy className="mr-2 h-4 w-4" />
-          <span>Support</span>
         </DropdownMenuItem>
         <DropdownMenuItem disabled>
           <Cloud className="mr-2 h-4 w-4" />
@@ -144,10 +134,10 @@ export function AccountDropdown() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="hover:cursor-pointer"
-          onClick={() => logout()}
+          onClick={goToLogin}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <span>Sign in</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

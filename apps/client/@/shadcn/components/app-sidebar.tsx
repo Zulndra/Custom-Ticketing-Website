@@ -25,27 +25,15 @@ import { useUser } from "../../../store/session";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const location = useRouter();
-
   const { loading, user, fetchUserProfile } = useUser();
-  const locale = user ? user.language : "en";
+  
+  // PERBAIKAN: Gunakan locale dari router atau default "en"
+  const locale = location.locale || user?.language || "en";
 
   const [keypressdown, setKeyPressDown] = useState(false);
 
   const { t, lang } = useTranslation("peppermint");
   const sidebar = useSidebar();
-
-  if (!user) {
-    location.push("/auth/login");
-  }
-
-  if (location.pathname.includes("/admin") && user.isAdmin === false) {
-    location.push("/");
-    alert("You do not have the correct perms for that action.");
-  }
-
-  if (user && user.external_user) {
-    location.push("/portal");
-  }
 
   const data = {
     teams: [
@@ -64,14 +52,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       {
         title: t("sl_dashboard"),
-        url: `/${locale}/`,
+        url: `/`,
         icon: Building,
         isActive: location.pathname === "/" ? true : false,
         initial: "h",
       },
       {
         title: "Documents",
-        url: `/${locale}/documents`,
+        url: `/documents`,
         icon: FileText,
         isActive: location.pathname === "/documents" ? true : false,
         initial: "d",
@@ -79,7 +67,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       {
         title: "Issues",
-        url: `/${locale}/issues`,
+        url: `/issues`,
         icon: SquareKanban,
         isActive: location.pathname === "/issues" ? true : false,
         initial: "t",
@@ -100,7 +88,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         title: "Admin",
         url: "/admin",
         icon: Settings,
-        isActive: true,
+        isActive: location.pathname.startsWith("/admin"),
         initial: "a",
       },
     ],
@@ -109,9 +97,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   function handleKeyPress(event: any) {
     const pathname = location.pathname;
 
-    // Check for Ctrl or Meta key to bypass the shortcut handler
     if (event.ctrlKey || event.metaKey) {
-      return; // Don't override browser shortcuts
+      return;
     }
 
     if (
@@ -145,7 +132,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         case "[":
           sidebar.toggleSidebar();
           break;
-
         default:
           break;
       }
@@ -153,25 +139,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }
 
   useEffect(() => {
-    // attach the event listener
     document.addEventListener("keydown", handleKeyPress);
-
-    // remove the event listener
     return () => {
       document.removeEventListener("keydown", handleKeyPress);
     };
   }, [handleKeyPress, location]);
 
   return (
-    <Sidebar collapsible="icon" {...props} >
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        {/* <TeamSwitcher teams={data.teams} /> */}
-        <div className="flex items-center gap-2 ">
+        <div className="flex items-center gap-2">
           <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
             <img src="/favicon/favicon-32x32.png" className="size-4" />
           </div>
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-semibold text-xl">Peppermint</span>
+            <span className="truncate font-semibold text-xl">SEAMOLEC</span>
             <span className="truncate text-xs">
               version: {process.env.NEXT_PUBLIC_CLIENT_VERSION}
             </span>
@@ -186,7 +168,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.navMain} />
       </SidebarContent>
       <SidebarFooter>
-        <div className="hidden sm:block ">
+        <div className="hidden sm:block">
           <ThemeSettings />
         </div>
       </SidebarFooter>
