@@ -106,19 +106,31 @@ export default function Home() {
       getCompletedTickets(),
       getUnassginedTickets(),
     ]);
-    await setLoading(false);
+    setLoading(false);
   }
 
   useEffect(() => {
+    // tunggu cookie kebaca
+    if (token === undefined) return;
+
+    // belum login → lempar ke login
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+
+    // sudah login → baru fetch data
     time();
     datafetch();
-  }, []);
+  }, [token]);
+
+
 
   return (
     <div className="flex flex-col xl:flex-row p-8 justify-center w-full">
       <div className="w-full xl:w-[70%] max-w-5xl">
         <div className="block sm:hidden mb-4">
-          {user.isAdmin && (
+          {user?.isAdmin && (
             <Link href="https://github.com/Peppermint-Lab/peppermint/releases">
               <span className="inline-flex items-center rounded-md bg-green-700/10 px-3 py-2 text-xs font-medium text-green-600 ring-1 ring-inset ring-green-500/20">
                 Version {process.env.NEXT_PUBLIC_CLIENT_VERSION}
@@ -170,7 +182,7 @@ export default function Home() {
                       />
                     </svg>
                     <span className="mt-2 block text-sm font-semibold text-gray-900 dark:text-white">
-                      Create your first Issue
+                      Create your first Issue :)
                     </span>
                   </button>
                 </>

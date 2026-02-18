@@ -2,7 +2,9 @@
 services:
   peppermint_postgres:
     container_name: peppermint_postgres
-    image: postgres:latest
+    image: postgres:15
+    ports:
+      - "5432:5432"
     restart: always
     volumes:
       - pgdata_live:/var/lib/postgresql/data

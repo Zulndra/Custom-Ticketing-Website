@@ -25,9 +25,11 @@ const type = [
   { id: 4, name: "Maintenance" },
   { id: 6, name: "Access" },
   { id: 8, name: "Feedback" },
+  { id: 9, name: "Support" },
 ];
 
 export default function CreateTicketModal({ keypress, setKeyPressDown }) {
+  const { user, loading } = useUser();
   const { t, lang } = useTranslation("peppermint");
   const [open, setOpen] = useState(false);
 
@@ -35,7 +37,6 @@ export default function CreateTicketModal({ keypress, setKeyPressDown }) {
 
   const token = getCookie("session");
 
-  const { user } = useUser();
   const { state } = useSidebar();
 
   const [name, setName] = useState("");

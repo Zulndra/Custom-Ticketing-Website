@@ -33,46 +33,62 @@ import { SidebarProvider } from "@/shadcn/ui/sidebar";
 
 const queryClient = new QueryClient();
 
+// BYPASS AUTH - Langsung render children
 function Auth({ children }: any) {
-  const { loading, user } = useUser();
-
-  React.useEffect(() => {
-    if (loading) return; 
-  }, [user, loading]);
-
-  if (user) {
-    return children;
-  }
-
-  return (
-    <div className="flex h-screen justify-center items-center text-green-600"></div>
-  );
+  return children;
 }
 
 function MyApp({ Component, pageProps: { session, ...pageProps } }: any) {
   const router = useRouter();
 
-  if (router.asPath.slice(0, 5) === "/auth") {
+  // PENTING: Tambahkan pengecekan router ready
+  if (!router.isReady) {
+    return <div>Loading...</div>;
+  }
+
+  // Auth routes - BUNGKUS DENGAN SessionProvider
+  if (router.pathname.startsWith("/auth")) {
     return (
-      <ThemeProvider attribute="class" defaultTheme="light">
-        <Component {...pageProps} />
-        <Toaster />
-      </ThemeProvider>
+      <SessionProvider>
+        <ThemeProvider attribute="class" defaultTheme="light">
+          <Component {...pageProps} />
+          <Toaster />
+        </ThemeProvider>
+      </SessionProvider>
     );
   }
 
-  if (router.pathname.includes("/admin")) {
+  // Admin routes
+  if (router.pathname.startsWith("/admin")) {
     return (
       <SessionProvider>
         <ThemeProvider attribute="class" defaultTheme="light">
           <Theme>
             <QueryClientProvider client={queryClient}>
-              <Auth>
-                <AdminLayout>
+              <AdminLayout>
+                <Component {...pageProps} />
+                <Toaster />
+              </AdminLayout>
+            </QueryClientProvider>
+          </Theme>
+        </ThemeProvider>
+      </SessionProvider>
+    );
+  }
+
+  // Settings routes
+  if (router.pathname.startsWith("/settings")) {
+    return (
+      <SessionProvider>
+        <ThemeProvider attribute="class" defaultTheme="light">
+          <Theme>
+            <QueryClientProvider client={queryClient}>
+              <ShadLayout>
+                <Settings>
                   <Component {...pageProps} />
                   <Toaster />
-                </AdminLayout>
-              </Auth>
+                </Settings>
+              </ShadLayout>
             </QueryClientProvider>
           </Theme>
         </ThemeProvider>
@@ -80,44 +96,23 @@ function MyApp({ Component, pageProps: { session, ...pageProps } }: any) {
     );
   }
 
-  if (router.pathname.includes("/settings")) {
-    return (
-      <SessionProvider>
-        <ThemeProvider attribute="class" defaultTheme="light">
-          <Theme>
-            <QueryClientProvider client={queryClient}>
-              <Auth>
-                <ShadLayout>
-                  <Settings>
-                    <Component {...pageProps} />
-                    <Toaster />
-                  </Settings>
-                </ShadLayout>
-              </Auth>
-            </QueryClientProvider>
-          </Theme>
-        </ThemeProvider>
-      </SessionProvider>
-    );
-  }
-
+  // Portal routes
   if (router.pathname.startsWith("/portal")) {
     return (
       <SessionProvider>
         <Theme>
           <QueryClientProvider client={queryClient}>
-            <Auth>
-              <PortalLayout>
-                <Component {...pageProps} />
-                <Toaster />
-              </PortalLayout>
-            </Auth>
+            <PortalLayout>
+              <Component {...pageProps} />
+              <Toaster />
+            </PortalLayout>
           </QueryClientProvider>
         </Theme>
       </SessionProvider>
     );
   }
 
+  // Onboarding
   if (router.pathname === "/onboarding") {
     return (
       <SessionProvider>
@@ -127,26 +122,26 @@ function MyApp({ Component, pageProps: { session, ...pageProps } }: any) {
     );
   }
 
+  // Submit page
   if (router.pathname === "/submit") {
     return (
-      <>
+      <SessionProvider>
         <Component {...pageProps} />
         <Toaster />
-      </>
+      </SessionProvider>
     );
   }
 
+  // Default layout untuk semua route lainnya
   return (
     <SessionProvider>
       <ThemeProvider attribute="class" defaultTheme="light">
         <Theme>
           <QueryClientProvider client={queryClient}>
-            <Auth>
-              <ShadLayout>
-                <Component {...pageProps} />
-                <Toaster />
-                </ShadLayout>
-            </Auth>
+            <ShadLayout>
+              <Component {...pageProps} />
+              <Toaster />
+            </ShadLayout>
           </QueryClientProvider>
         </Theme>
       </ThemeProvider>

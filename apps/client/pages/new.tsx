@@ -22,6 +22,7 @@ const type = [
   { id: 4, name: "Maintenance" },
   { id: 6, name: "Access" },
   { id: 8, name: "Feedback" },
+  { id: 9, name: "Support" },
 ];
 
 export default function CreateTicket() {
@@ -431,7 +432,7 @@ export default function CreateTicket() {
             onClick={() => createTicket()}
             className="rounded bg-green-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600"
           >
-            Create Ticket
+            Create Ticket 
           </button>
         </div>
       </div>

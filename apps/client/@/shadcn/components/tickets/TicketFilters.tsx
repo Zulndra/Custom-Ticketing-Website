@@ -3,7 +3,7 @@ import { Button } from "@/shadcn/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/shadcn/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shadcn/ui/popover";
 import { CheckIcon, Filter } from "lucide-react";
-import { useState } from "react";
+import { useState,useMemo } from "react";
 import FilterBadge from "./FilterBadge";
 
 interface TicketFiltersProps {
@@ -33,12 +33,22 @@ export default function TicketFilters({
   const [filterSearch, setFilterSearch] = useState("");
 
   const priorities = ["low", "normal", "high"];
-  const statuses = ["open", "closed"];
-  const assignees = ["Unassigned", ...users.map(u => u.name)];
+const statuses = ["open", "closed"];
 
-  const filteredPriorities = priorities.filter((priority) =>
-    priority.toLowerCase().includes(filterSearch.toLowerCase())
-  );
+// PERBAIKAN: Handle users yang undefined/null
+const assignees = useMemo(() => {
+  const baseAssignees = ["Unassigned"];
+  
+  if (!users || !Array.isArray(users)) {
+    return baseAssignees;
+  }
+  
+  return [...baseAssignees, ...users.map(u => u?.name || "Unknown")];
+}, [users]);
+
+const filteredPriorities = priorities.filter((priority) =>
+  priority.toLowerCase().includes(filterSearch.toLowerCase())
+);
 
   const filteredStatuses = statuses.filter((status) =>
     status.toLowerCase().includes(filterSearch.toLowerCase())
