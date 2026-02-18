@@ -23,6 +23,7 @@ export type Ticket = {
   team?: Team;
   assignedTo?: User;
   isComplete: boolean;
+  detail? : string
 };
 
 export type KanbanColumn = {
