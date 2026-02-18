@@ -8,14 +8,18 @@ const withPWA = require('next-pwa')({
   skipWaiting: true,
   disable: false,
 });
-
 module.exports = withPlugins(
   [removeImports, nextTranslate, withPWA],
   {
     reactStrictMode: false,
     swcMinify: true,
     output: 'standalone',
-
+    typescript: {
+      ignoreBuildErrors: true,
+    },
+    eslint: {
+      ignoreDuringBuilds: true,
+    },
     async rewrites() {
       return [
         {

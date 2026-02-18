@@ -24,6 +24,7 @@ export type Ticket = {
   assignedTo?: User;
   isComplete: boolean;
   detail? : string
+  note?: string
 };
 
 export type KanbanColumn = {
