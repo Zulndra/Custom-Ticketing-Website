@@ -16,20 +16,16 @@ RUN npm i -g typescript@latest --force
 COPY apps/api ./apps/api
 COPY apps/client ./apps/client
 
-# Build API
 RUN cd apps/api && npm install
 RUN cd apps/api && npm i --save-dev @types/node
 RUN cd apps/api && npm run build
 
-# Build Client
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN cd apps/client && yarn install --ignore-scripts --prefer-offline --network-timeout 1000000
 RUN cd apps/client && yarn add --dev typescript @types/node @types/minimatch --network-timeout 1000000
 RUN cd apps/client && yarn build
 
-# ==========================================
-# STAGE 2 — RUNNER
-# ==========================================
+
 FROM node:lts AS runner
 
 WORKDIR /app
