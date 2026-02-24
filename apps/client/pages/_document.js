@@ -19,22 +19,22 @@ export default function Document() {
         <meta name="theme-color" content="#ffffff" />
         <link rel="manifest" href="/manifest.json" />
 
-        <title>Peppermint</title>
+        <title>Ticketing</title>
 
-        <link href="/favicon/favicon.ico" rel="icon" />
+        <link href="/favicon/logo-seamolec.ico" rel="icon" />
         <link
-          href="/favicon/favicon-16x16.png"
+          href="/favicon/logo-seamolec.png"
           rel="icon"
           type="image/png"
           sizes="16x16"
         />
         <link
-          href="/favicon/favicon-32x32.png"
+          href="/favicon/logo-seamolec.png"
           rel="icon"
           type="image/png"
           sizes="32x32"
         />
-        <link rel="apple-touch-icon" href="/apple-icon.png"></link>
+        <link rel="apple-touch-icon" href="/favicon/logo-seamolec.png"></link>
       </Head>
       <body>
         <Main />

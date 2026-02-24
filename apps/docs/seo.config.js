@@ -14,10 +14,10 @@ const seoConfig = {
   },
   manifest: "/site.webmanifest",
   icons: [
-    { rel: "icon", url: "/favicon.ico" },
-    { rel: "apple-touch-icon", url: "/apple-touch-icon.png" },
-    { rel: "mask-icon", url: "/favicon.ico" },
-    { rel: "image/x-icon", url: "/favicon.ico" },
+    { rel: "icon", url: "/logo-seamolec.ico" },
+    { rel: "apple-touch-icon", url: "/logo-seamolec.ico" },
+    { rel: "mask-icon", url: "/logo-seamolec.ico" },
+    { rel: "image/x-icon", url: "/logo-seamolec.ico" },
   ],
   twitter: {
     site: "@potts_dev",

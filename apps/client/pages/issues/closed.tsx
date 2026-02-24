@@ -16,60 +16,26 @@ export default function ClosedIssues() {
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedAssignees, setSelectedAssignees] = useState<string[]>([]);
 
-  // MOCK DATA SEMENTARA
-  const mockTickets = [
-    {
-      id: '1',
-      title: 'Sample Closed Issue 1',
-      priority: 'high',
-      isComplete: true,
-      assignedTo: { name: 'Guest User' },
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: '2',
-      title: 'Sample Closed Issue 2',
-      priority: 'normal',
-      isComplete: true,
-      assignedTo: null,
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: '3',
-      title: 'Sample Closed Issue 3',
-      priority: 'low',
-      isComplete: true,
-      assignedTo: { name: 'John Doe' },
-      createdAt: new Date().toISOString(),
-    }
-  ];
-
-  const mockUsers = [
-    { id: '1', name: 'Guest User' },
-    { id: '2', name: 'John Doe' },
-    { id: '3', name: 'Jane Smith' }
-  ];
-
   async function fetchTickets() {
     try {
-      const response = await fetch(`/api/v1/tickets/closed`, {
+      const response = await fetch(`/api/v1/tickets/completed`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
       });
       
       if (response.ok) {
         const result = await response.json();
-        console.log("API Response:", result); // DEBUG
         setData(result);
       } else {
-        console.log("API failed, using mock data");
-        setData({ tickets: mockTickets }); // GUNAKAN MOCK DATA
+        console.error("API failed:", response.status);
+        setData({ tickets: [] });
       }
     } catch (error) {
       console.error("Error fetching tickets:", error);
-      setData({ tickets: mockTickets }); // GUNAKAN MOCK DATA
+      setData({ tickets: [] });
     }
   }
 
@@ -79,20 +45,20 @@ export default function ClosedIssues() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
       });
       
       if (response.ok) {
         const result = await response.json();
-        console.log("Users Response:", result); // DEBUG
-        setUsers(result.users || mockUsers);
+        setUsers(result.users || []);
       } else {
-        console.log("Users API failed, using mock data");
-        setUsers(mockUsers); // GUNAKAN MOCK DATA
+        console.error("Users API failed:", response.status);
+        setUsers([]);
       }
     } catch (error) {
       console.error("Error fetching users:", error);
-      setUsers(mockUsers); // GUNAKAN MOCK DATA
+      setUsers([]);
     }
   }
 
@@ -102,31 +68,24 @@ export default function ClosedIssues() {
       await Promise.all([fetchTickets(), fetchUsers()]);
       setLoading(false);
     }
-    
     loadData();
   }, []);
 
   const handlePriorityToggle = (priority: string) => {
     setSelectedPriorities((prev) =>
-      prev.includes(priority)
-        ? prev.filter((p) => p !== priority)
-        : [...prev, priority]
+      prev.includes(priority) ? prev.filter((p) => p !== priority) : [...prev, priority]
     );
   };
 
   const handleStatusToggle = (status: string) => {
     setSelectedStatuses((prev) =>
-      prev.includes(status)
-        ? prev.filter((s) => s !== status)
-        : [...prev, status]
+      prev.includes(status) ? prev.filter((s) => s !== status) : [...prev, status]
     );
   };
 
   const handleAssigneeToggle = (assignee: string) => {
     setSelectedAssignees((prev) =>
-      prev.includes(assignee)
-        ? prev.filter((a) => a !== assignee)
-        : [...prev, assignee]
+      prev.includes(assignee) ? prev.filter((a) => a !== assignee) : [...prev, assignee]
     );
   };
 
@@ -155,8 +114,6 @@ export default function ClosedIssues() {
         return priorityMatch && statusMatch && assigneeMatch;
       })
     : [];
-
-  console.log("Filtered Tickets:", filteredTickets); // DEBUG
 
   if (loading) {
     return (
@@ -194,21 +151,11 @@ export default function ClosedIssues() {
               <table className="min-w-full divide-y divide-border">
                 <thead className="bg-muted">
                   <tr>
-                    <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-foreground">
-                      Title
-                    </th>
-                    <th className="hidden px-3 py-3.5 text-left text-sm font-semibold text-foreground lg:table-cell">
-                      Priority
-                    </th>
-                    <th className="hidden px-3 py-3.5 text-left text-sm font-semibold text-foreground sm:table-cell">
-                      Status
-                    </th>
-                    <th className="px-3 py-3.5 text-left text-sm font-semibold text-foreground">
-                      Created
-                    </th>
-                    <th className="px-3 py-3.5 text-left text-sm font-semibold text-foreground">
-                      Assigned To
-                    </th>
+                    <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-foreground">Title</th>
+                    <th className="hidden px-3 py-3.5 text-left text-sm font-semibold text-foreground lg:table-cell">Priority</th>
+                    <th className="hidden px-3 py-3.5 text-left text-sm font-semibold text-foreground sm:table-cell">Status</th>
+                    <th className="px-3 py-3.5 text-left text-sm font-semibold text-foreground">Created</th>
+                    <th className="px-3 py-3.5 text-left text-sm font-semibold text-foreground">Assigned To</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border bg-card">
@@ -223,28 +170,18 @@ export default function ClosedIssues() {
                       </td>
                       <td className="hidden px-3 py-4 text-sm lg:table-cell">
                         {ticket.priority === "low" && (
-                          <span className="inline-flex rounded-md bg-blue-50 dark:bg-blue-950 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-600/20">
-                            Low
-                          </span>
+                          <span className="inline-flex rounded-md bg-blue-50 dark:bg-blue-950 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-600/20">Low</span>
                         )}
                         {ticket.priority === "normal" && (
-                          <span className="inline-flex rounded-md bg-green-50 dark:bg-green-950 px-2 py-1 text-xs font-medium text-green-700 dark:text-green-300 ring-1 ring-inset ring-green-600/20">
-                            Normal
-                          </span>
+                          <span className="inline-flex rounded-md bg-green-50 dark:bg-green-950 px-2 py-1 text-xs font-medium text-green-700 dark:text-green-300 ring-1 ring-inset ring-green-600/20">Normal</span>
                         )}
                         {ticket.priority === "high" && (
-                          <span className="inline-flex rounded-md bg-red-50 dark:bg-red-950 px-2 py-1 text-xs font-medium text-red-700 dark:text-red-300 ring-1 ring-inset ring-red-600/20">
-                            High
-                          </span>
+                          <span className="inline-flex rounded-md bg-red-50 dark:bg-red-950 px-2 py-1 text-xs font-medium text-red-700 dark:text-red-300 ring-1 ring-inset ring-red-600/20">High</span>
                         )}
                       </td>
                       <td className="hidden px-3 py-4 text-sm sm:table-cell">
                         <span className="inline-flex items-center gap-x-1.5 rounded-md bg-red-100 dark:bg-red-950 px-2 py-1 text-xs font-medium text-red-700 dark:text-red-300">
-                          <svg
-                            className="h-1.5 w-1.5 fill-red-500"
-                            viewBox="0 0 6 6"
-                            aria-hidden="true"
-                          >
+                          <svg className="h-1.5 w-1.5 fill-red-500" viewBox="0 0 6 6" aria-hidden="true">
                             <circle cx={3} cy={3} r={3} />
                           </svg>
                           Closed

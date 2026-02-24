@@ -86,16 +86,16 @@ export default function Home() {
   }
 
   const stats = [
-    { name: "Open Issues", stat: openTickets, href: "/issues" },
+    { name: "Open Issues", stat: openTickets, href: "/issues/open" },
     {
-      name: "Completed Issues",
+      name: "Closed Issues",
       stat: completedTickets,
-      href: "/issues?filter=closed",
+      href: "/issues/closed",
     },
     {
-      name: "Unassigned Issues",
+      name: "All Issues",
       stat: unassigned,
-      href: "/issues?filter=unassigned",
+      href: "/issues",
     },
   ];
 

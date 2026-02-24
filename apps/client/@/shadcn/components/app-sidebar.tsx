@@ -39,7 +39,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     teams: [
       {
         name: "Peppermint",
-        plan: `version: ${process.env.NEXT_PUBLIC_CLIENT_VERSION}`,
+        plan: `version: ${1.0}`,
       },
     ],
     navMain: [
@@ -150,12 +150,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
-            <img src="/favicon/favicon-32x32.png" className="size-4" />
+            <img src="/favicon/logo-seamolec.png" className="size-4" />
           </div>
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-semibold text-xl">SEAMOLEC</span>
+            <span className="truncate font-semibold text-xl">TICKETING</span>
             <span className="truncate text-xs">
-              version: {process.env.NEXT_PUBLIC_CLIENT_VERSION}
+              version: {1.0}
             </span>
           </div>
         </div>
