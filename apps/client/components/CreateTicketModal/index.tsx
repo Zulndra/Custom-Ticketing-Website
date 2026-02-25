@@ -41,7 +41,7 @@ export default function CreateTicketModal({ keypress, setKeyPressDown }) {
 
   const [name, setName] = useState("");
   const [company, setCompany] = useState<any>();
-  const [engineer, setEngineer] = useState<any>();
+  const [engineers, setEngineers] = useState<any[]>([]);
   const [email, setEmail] = useState("");
   const [issue, setIssue] = useState<any>();
   const [title, setTitle] = useState("");
@@ -102,7 +102,7 @@ export default function CreateTicketModal({ keypress, setKeyPressDown }) {
         email,
         detail: issue,
         priority,
-        engineer,
+        engineers,
         type: selected.name,
         createdBy: {
           id: user.id,
@@ -270,8 +270,8 @@ export default function CreateTicketModal({ keypress, setKeyPressDown }) {
                                     {company === undefined
                                       ? t("select_a_client")
                                       : company === ""
-                                      ? t("select_a_client")
-                                      : company.name}
+                                        ? t("select_a_client")
+                                        : company.name}
                                   </span>
                                   <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
                                     <ChevronUpDownIcon
@@ -384,21 +384,18 @@ export default function CreateTicketModal({ keypress, setKeyPressDown }) {
                           )}
                         </Listbox>
 
-                        <Listbox value={engineer} onChange={setEngineer}>
+                        <Listbox value={engineers} onChange={setEngineers} multiple>
                           {({ open }) => (
                             <>
                               <div className="relative">
                                 <Listbox.Button className="relative w-full min-w-[172px] cursor-default rounded-md bg-white dark:bg-[#0A090C] dark:text-white py-1 pl-3 pr-10 text-left text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                   <span className="block truncate">
-                                    {engineer === undefined
+                                    {engineers.length === 0
                                       ? t("select_an_engineer")
-                                      : engineer.name}
+                                      : engineers.map((e) => e.name).join(", ")}
                                   </span>
                                   <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                                    <ChevronUpDownIcon
-                                      className="h-5 w-5 text-gray-400"
-                                      aria-hidden="true"
-                                    />
+                                    <ChevronUpDownIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
                                   </span>
                                 </Listbox.Button>
 
@@ -410,57 +407,13 @@ export default function CreateTicketModal({ keypress, setKeyPressDown }) {
                                   leaveTo="opacity-0"
                                 >
                                   <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white dark:bg-[#0A090C] dark:text-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                    <Listbox.Option
-                                      className={({ active }) =>
-                                        classNames(
-                                          active
-                                            ? "bg-indigo-600 text-white"
-                                            : "text-gray-900 dark:text-white",
-                                          "relative cursor-default select-none py-2 pl-3 pr-9"
-                                        )
-                                      }
-                                      value={undefined}
-                                    >
-                                      {({ selected, active }) => (
-                                        <>
-                                          <span
-                                            className={classNames(
-                                              selected
-                                                ? "font-semibold"
-                                                : "font-normal",
-                                              "block truncate"
-                                            )}
-                                          >
-                                            Unassigned
-                                          </span>
-
-                                          {selected ? (
-                                            <span
-                                              className={classNames(
-                                                active
-                                                  ? "text-white"
-                                                  : "text-indigo-600",
-                                                "absolute inset-y-0 right-0 flex items-center pr-4"
-                                              )}
-                                            >
-                                              <CheckIcon
-                                                className="h-5 w-5"
-                                                aria-hidden="true"
-                                              />
-                                            </span>
-                                          ) : null}
-                                        </>
-                                      )}
-                                    </Listbox.Option>
                                     {users !== undefined &&
                                       users.map((user: any) => (
                                         <Listbox.Option
                                           key={user.id}
                                           className={({ active }) =>
                                             classNames(
-                                              active
-                                                ? "bg-indigo-600 text-white"
-                                                : "text-gray-900 dark:text-white",
+                                              active ? "bg-indigo-600 text-white" : "text-gray-900 dark:text-white",
                                               "relative cursor-default select-none py-2 pl-3 pr-9"
                                             )
                                           }
@@ -468,30 +421,12 @@ export default function CreateTicketModal({ keypress, setKeyPressDown }) {
                                         >
                                           {({ selected, active }) => (
                                             <>
-                                              <span
-                                                className={classNames(
-                                                  selected
-                                                    ? "font-semibold"
-                                                    : "font-normal",
-                                                  "block truncate"
-                                                )}
-                                              >
+                                              <span className={classNames(selected ? "font-semibold" : "font-normal", "block truncate")}>
                                                 {user.name}
                                               </span>
-
                                               {selected ? (
-                                                <span
-                                                  className={classNames(
-                                                    active
-                                                      ? "text-white"
-                                                      : "text-indigo-600",
-                                                    "absolute inset-y-0 right-0 flex items-center pr-4"
-                                                  )}
-                                                >
-                                                  <CheckIcon
-                                                    className="h-5 w-5"
-                                                    aria-hidden="true"
-                                                  />
+                                                <span className={classNames(active ? "text-white" : "text-indigo-600", "absolute inset-y-0 right-0 flex items-center pr-4")}>
+                                                  <CheckIcon className="h-5 w-5" aria-hidden="true" />
                                                 </span>
                                               ) : null}
                                             </>

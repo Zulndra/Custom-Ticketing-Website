@@ -43,7 +43,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
         title,
         priority,
         email,
-        engineer,
+        engineers,
         type,
         createdBy,
       }: any = request.body;
@@ -60,24 +60,32 @@ export function ticketRoutes(fastify: FastifyInstance) {
           type: type ? type.toLowerCase() : "support",
           createdBy: createdBy
             ? {
-                id: createdBy.id,
-                name: createdBy.name,
-                role: createdBy.role,
-                email: createdBy.email,
-              }
+              id: createdBy.id,
+              name: createdBy.name,
+              role: createdBy.role,
+              email: createdBy.email,
+            }
             : undefined,
           client:
             company !== undefined
               ? {
-                  connect: { id: company.id || company },
-                }
+                connect: { id: company.id || company },
+              }
               : undefined,
           fromImap: false,
           assignedTo:
-            engineer && engineer.name !== "Unassigned"
+            engineers && engineers.length > 0 && engineers[0].name !== "Unassigned"
               ? {
-                  connect: { id: engineer.id },
-                }
+                connect: { id: engineers[0].id },
+              }
+              : undefined,
+          engineers:
+            engineers && engineers.length > 0
+              ? {
+                connect: engineers
+                  .filter((e: any) => e.name !== "Unassigned")
+                  .map((e: any) => ({ id: e.id })),
+              }
               : undefined,
           isComplete: Boolean(false),
         },
@@ -87,17 +95,22 @@ export function ticketRoutes(fastify: FastifyInstance) {
         await sendTicketCreate(ticket);
       }
 
-      if (engineer && engineer.name !== "Unassigned") {
-        const assgined = await prisma.user.findUnique({
-          where: {
-            id: ticket.userId,
-          },
-        });
-
-        await sendAssignedEmail(assgined!.email);
-
-        await assignedNotification(engineer, ticket, user);
+      if (engineers && engineers.length > 0) {
+        for (const engineer of engineers) {
+          if (engineer.name !== "Unassigned") {
+            const assgined = await prisma.user.findUnique({
+              where: {
+                id: engineer.id,
+              },
+            });
+            if (assgined) {
+              await sendAssignedEmail(assgined.email);
+              await assignedNotification(engineer, ticket, user);
+            }
+          }
+        }
       }
+
 
       const webhook = await prisma.webhooks.findMany({
         where: {
@@ -164,24 +177,24 @@ export function ticketRoutes(fastify: FastifyInstance) {
           type: type ? type.toLowerCase() : "support",
           createdBy: createdBy
             ? {
-                id: createdBy.id,
-                name: createdBy.name,
-                role: createdBy.role,
-                email: createdBy.email,
-              }
+              id: createdBy.id,
+              name: createdBy.name,
+              role: createdBy.role,
+              email: createdBy.email,
+            }
             : undefined,
           client:
             company !== undefined
               ? {
-                  connect: { id: company.id || company },
-                }
+                connect: { id: company.id || company },
+              }
               : undefined,
           fromImap: false,
           assignedTo:
             engineer && engineer.name !== "Unassigned"
               ? {
-                  connect: { id: engineer.id },
-                }
+                connect: { id: engineer.id },
+              }
               : undefined,
           isComplete: Boolean(false),
         },
@@ -265,6 +278,9 @@ export function ticketRoutes(fastify: FastifyInstance) {
           assignedTo: {
             select: { id: true, name: true },
           },
+          engineers: {
+            select: { id: true, name: true },
+          },
         },
       });
 
@@ -335,6 +351,9 @@ export function ticketRoutes(fastify: FastifyInstance) {
           assignedTo: {
             select: { id: true, name: true },
           },
+          engineers: {
+            select: { id: true, name: true },
+          },
           team: {
             select: { id: true, name: true },
           },
@@ -393,6 +412,9 @@ export function ticketRoutes(fastify: FastifyInstance) {
           assignedTo: {
             select: { id: true, name: true },
           },
+          engineers: {
+            select: { id: true, name: true },
+          },
           team: {
             select: { id: true, name: true },
           },
@@ -422,6 +444,9 @@ export function ticketRoutes(fastify: FastifyInstance) {
           assignedTo: {
             select: { id: true, name: true },
           },
+          engineers: {
+            select: { id: true, name: true },
+          },
           team: {
             select: { id: true, name: true },
           },
@@ -447,6 +472,9 @@ export function ticketRoutes(fastify: FastifyInstance) {
             select: { id: true, name: true, number: true },
           },
           assignedTo: {
+            select: { id: true, name: true },
+          },
+          engineers: {
             select: { id: true, name: true },
           },
           team: {
@@ -847,7 +875,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
   fastify.get(
     "/api/v1/tickets/imap/all",
 
-    async (request: FastifyRequest, reply: FastifyReply) => {}
+    async (request: FastifyRequest, reply: FastifyReply) => { }
   );
 
   // GET all ticket templates
@@ -937,6 +965,9 @@ export function ticketRoutes(fastify: FastifyInstance) {
           assignedTo: {
             select: { id: true, name: true },
           },
+          engineers: {
+            select: { id: true, name: true },
+          },
           team: {
             select: { id: true, name: true },
           },
@@ -964,6 +995,9 @@ export function ticketRoutes(fastify: FastifyInstance) {
             select: { id: true, name: true, number: true },
           },
           assignedTo: {
+            select: { id: true, name: true },
+          },
+          engineers: {
             select: { id: true, name: true },
           },
           team: {
@@ -995,6 +1029,9 @@ export function ticketRoutes(fastify: FastifyInstance) {
             select: { id: true, name: true, number: true },
           },
           assignedTo: {
+            select: { id: true, name: true },
+          },
+          engineers: {
             select: { id: true, name: true },
           },
           team: {

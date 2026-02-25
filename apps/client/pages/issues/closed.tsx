@@ -11,7 +11,7 @@ export default function ClosedIssues() {
   const [data, setData] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   const [selectedPriorities, setSelectedPriorities] = useState<string[]>([]);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedAssignees, setSelectedAssignees] = useState<string[]>([]);
@@ -25,7 +25,7 @@ export default function ClosedIssues() {
           Authorization: `Bearer ${token}`,
         },
       });
-      
+
       if (response.ok) {
         const result = await response.json();
         setData(result);
@@ -48,7 +48,7 @@ export default function ClosedIssues() {
           Authorization: `Bearer ${token}`,
         },
       });
-      
+
       if (response.ok) {
         const result = await response.json();
         setUsers(result.users || []);
@@ -97,22 +97,22 @@ export default function ClosedIssues() {
 
   const filteredTickets = data?.tickets && Array.isArray(data.tickets)
     ? data.tickets.filter((ticket: any) => {
-        const priorityMatch =
-          selectedPriorities.length === 0 ||
-          selectedPriorities.includes(ticket.priority?.toLowerCase());
+      const priorityMatch =
+        selectedPriorities.length === 0 ||
+        selectedPriorities.includes(ticket.priority?.toLowerCase());
 
-        const statusMatch =
-          selectedStatuses.length === 0 ||
-          selectedStatuses.includes(ticket.isComplete ? "closed" : "open");
+      const statusMatch =
+        selectedStatuses.length === 0 ||
+        selectedStatuses.includes(ticket.isComplete ? "closed" : "open");
 
-        const assigneeMatch =
-          selectedAssignees.length === 0 ||
-          (ticket.assignedTo
-            ? selectedAssignees.includes(ticket.assignedTo.name)
-            : selectedAssignees.includes("Unassigned"));
+      const assigneeMatch =
+        selectedAssignees.length === 0 ||
+        (ticket.assignedTo
+          ? selectedAssignees.includes(ticket.assignedTo.name)
+          : selectedAssignees.includes("Unassigned"));
 
-        return priorityMatch && statusMatch && assigneeMatch;
-      })
+      return priorityMatch && statusMatch && assigneeMatch;
+    })
     : [];
 
   if (loading) {
@@ -190,8 +190,12 @@ export default function ClosedIssues() {
                       <td className="px-3 py-4 text-sm text-muted-foreground whitespace-nowrap">
                         {moment(ticket.createdAt).format("DD/MM/YYYY")}
                       </td>
-                      <td className="px-3 py-4 text-sm text-muted-foreground truncate max-w-[150px]">
-                        {ticket.assignedTo ? ticket.assignedTo.name : "-"}
+                      <td className="px-3 py-4 text-sm text-muted-foreground max-w-[200px]">
+                        {ticket.engineers && ticket.engineers.length > 0
+                          ? ticket.engineers.map((e: any) => e.name).join(", ")
+                          : ticket.assignedTo
+                            ? ticket.assignedTo.name
+                            : "-"}
                       </td>
                     </tr>
                   ))}

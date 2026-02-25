@@ -293,7 +293,11 @@ export default function Home() {
                                 {moment(item.createdAt).format("DD/MM/YYYY")}
                               </td>
                               <td className="px-3 py-1 text-sm text-gray-500 w-[130px] dark:text-white truncate whitespace-nowrap">
-                                {item.assignedTo ? item.assignedTo.name : "-"}
+                                {item.engineers && item.engineers.length > 0
+                                  ? item.engineers.map((e: any) => e.name).join(", ")
+                                  : item.assignedTo
+                                    ? item.assignedTo.name
+                                    : "-"}
                               </td>
                             </tr>
                           ))}
