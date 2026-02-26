@@ -24,15 +24,15 @@ export default function TicketList({
   currentUser,
   uiSettings
 }: TicketListProps) {
-  const high = "bg-red-100 text-red-800";
-  const low = "bg-blue-100 text-blue-800";
-  const normal = "bg-green-100 text-green-800";
+  // const high = "bg-red-100 text-red-800";
+  // const low = "bg-blue-100 text-blue-800";
+  // const normal = "bg-green-100 text-green-800";
 
   return (
     <div className="flex-1 overflow-y-auto">
       {tickets.map((ticket) => {
-        let p = ticket.priority;
-        let badge = p === "Low" ? low : p === "Normal" ? normal : high;
+        // let p = ticket.priority;
+        // let badge = p === "Low" ? low : p === "Normal" ? normal : high;
 
         return (
           <ContextMenu key={ticket.id}>
@@ -56,17 +56,25 @@ export default function TicketList({
                         {ticket.type}
                       </span>
                     )}
-                    {uiSettings.showPriority && (
+                    {/* {uiSettings.showPriority && (
                       <span className={`inline-flex items-center rounded-md px-2 py-1 capitalize justify-center w-20 text-xs font-medium ring-1 ring-inset ring-gray-500/10 ${badge}`}>
                         {ticket.priority}
                       </span>
-                    )}
-                    {uiSettings.showAvatars && ticket.assignedTo && (
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-gray-500">
-                        <span className="text-[11px] font-medium leading-none text-white uppercase">
-                          {ticket.assignedTo.name[0]}
-                        </span>
-                      </span>
+                    )} */}
+                    {uiSettings.showAvatars && (
+                      <div className="flex flex-row space-x-1">
+                        {ticket.engineers && ticket.engineers.length > 0
+                          ? ticket.engineers.map((eng: any) => (
+                            <span key={eng.id} className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-gray-500" title={eng.name}>
+                              <span className="text-[11px] font-medium leading-none text-white uppercase">{eng.name[0]}</span>
+                            </span>
+                          ))
+                          : ticket.assignedTo && (
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-gray-500">
+                              <span className="text-[11px] font-medium leading-none text-white uppercase">{ticket.assignedTo.name[0]}</span>
+                            </span>
+                          )}
+                      </div>
                     )}
                   </div>
                 </div>

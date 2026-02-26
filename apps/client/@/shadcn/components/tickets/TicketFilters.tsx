@@ -3,28 +3,24 @@ import { Button } from "@/shadcn/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/shadcn/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shadcn/ui/popover";
 import { CheckIcon, Filter } from "lucide-react";
-import { useState,useMemo } from "react";
+import { useState, useMemo } from "react";
 import FilterBadge from "./FilterBadge";
 
 interface TicketFiltersProps {
-  selectedPriorities: string[];
   selectedStatuses: string[];
   selectedAssignees: string[];
   users: any[];
-  onPriorityToggle: (priority: string) => void;
   onStatusToggle: (status: string) => void;
   onAssigneeToggle: (assignee: string) => void;
   onClearFilters: () => void;
 }
 
-type FilterType = "priority" | "status" | "assignee" | null;
+type FilterType = "status" | "assignee" | null;
 
 export default function TicketFilters({
-  selectedPriorities,
   selectedStatuses,
   selectedAssignees,
   users,
-  onPriorityToggle,
   onStatusToggle,
   onAssigneeToggle,
   onClearFilters,
@@ -32,23 +28,13 @@ export default function TicketFilters({
   const [activeFilter, setActiveFilter] = useState<FilterType>(null);
   const [filterSearch, setFilterSearch] = useState("");
 
-  const priorities = ["low", "normal", "high"];
-const statuses = ["open", "closed"];
+  const statuses = ["open", "closed"];
 
-// PERBAIKAN: Handle users yang undefined/null
-const assignees = useMemo(() => {
-  const baseAssignees = ["Unassigned"];
-  
-  if (!users || !Array.isArray(users)) {
-    return baseAssignees;
-  }
-  
-  return [...baseAssignees, ...users.map(u => u?.name || "Unknown")];
-}, [users]);
-
-const filteredPriorities = priorities.filter((priority) =>
-  priority.toLowerCase().includes(filterSearch.toLowerCase())
-);
+  const assignees = useMemo(() => {
+    const baseAssignees = ["Unassigned"];
+    if (!users || !Array.isArray(users)) return baseAssignees;
+    return [...baseAssignees, ...users.map(u => u?.name || "Unknown")];
+  }, [users]);
 
   const filteredStatuses = statuses.filter((status) =>
     status.toLowerCase().includes(filterSearch.toLowerCase())
@@ -70,17 +56,14 @@ const filteredPriorities = priorities.filter((priority) =>
         <PopoverContent className="w-[300px] p-0" align="start">
           {!activeFilter ? (
             <Command>
-              <CommandInput 
-                placeholder="Search filters..." 
+              <CommandInput
+                placeholder="Search filters..."
                 value={filterSearch}
                 onValueChange={setFilterSearch}
               />
               <CommandList>
                 <CommandEmpty>No results found.</CommandEmpty>
                 <CommandGroup>
-                  <CommandItem onSelect={() => setActiveFilter("priority")}>
-                    Priority
-                  </CommandItem>
                   <CommandItem onSelect={() => setActiveFilter("status")}>
                     Status
                   </CommandItem>
@@ -92,7 +75,7 @@ const filteredPriorities = priorities.filter((priority) =>
             </Command>
           ) : (
             <Command>
-              <CommandInput 
+              <CommandInput
                 placeholder={`Search ${activeFilter}...`}
                 value={filterSearch}
                 onValueChange={setFilterSearch}
@@ -100,30 +83,6 @@ const filteredPriorities = priorities.filter((priority) =>
               <CommandList>
                 <CommandEmpty>No results found.</CommandEmpty>
                 <CommandGroup>
-                  {activeFilter === "priority" &&
-                    filteredPriorities.map((priority) => (
-                      <CommandItem
-                        key={priority}
-                        onSelect={() => {
-                          onPriorityToggle(priority);
-                          setActiveFilter(null);
-                          setFilterSearch("");
-                        }}
-                      >
-                        <div
-                          className={cn(
-                            "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
-                            selectedPriorities.includes(priority)
-                              ? "bg-primary text-primary-foreground"
-                              : "opacity-50 [&_svg]:invisible"
-                          )}
-                        >
-                          <CheckIcon className={cn("h-4 w-4")} />
-                        </div>
-                        <span className="capitalize">{priority}</span>
-                      </CommandItem>
-                    ))}
-
                   {activeFilter === "status" &&
                     filteredStatuses.map((status) => (
                       <CommandItem
@@ -134,20 +93,12 @@ const filteredPriorities = priorities.filter((priority) =>
                           setFilterSearch("");
                         }}
                       >
-                        <div
-                          className={cn(
-                            "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
-                            selectedStatuses.includes(status)
-                              ? "bg-primary text-primary-foreground"
-                              : "opacity-50 [&_svg]:invisible"
-                          )}
-                        >
+                        <div className={cn("mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary", selectedStatuses.includes(status) ? "bg-primary text-primary-foreground" : "opacity-50 [&_svg]:invisible")}>
                           <CheckIcon className={cn("h-4 w-4")} />
                         </div>
                         <span className="capitalize">{status}</span>
                       </CommandItem>
                     ))}
-
                   {activeFilter === "assignee" &&
                     filteredAssignees.map((assignee) => (
                       <CommandItem
@@ -158,14 +109,7 @@ const filteredPriorities = priorities.filter((priority) =>
                           setFilterSearch("");
                         }}
                       >
-                        <div
-                          className={cn(
-                            "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
-                            selectedAssignees.includes(assignee)
-                              ? "bg-primary text-primary-foreground"
-                              : "opacity-50 [&_svg]:invisible"
-                          )}
-                        >
+                        <div className={cn("mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary", selectedAssignees.includes(assignee) ? "bg-primary text-primary-foreground" : "opacity-50 [&_svg]:invisible")}>
                           <CheckIcon className={cn("h-4 w-4")} />
                         </div>
                         {assignee}
@@ -179,43 +123,18 @@ const filteredPriorities = priorities.filter((priority) =>
       </Popover>
 
       <div className="flex flex-wrap gap-2">
-        {selectedPriorities.map((priority) => (
-          <FilterBadge
-            key={`priority-${priority}`}
-            text={`Priority: ${priority}`}
-            onRemove={() => onPriorityToggle(priority)}
-          />
-        ))}
-
         {selectedStatuses.map((status) => (
-          <FilterBadge
-            key={`status-${status}`}
-            text={`Status: ${status}`}
-            onRemove={() => onStatusToggle(status)}
-          />
+          <FilterBadge key={`status-${status}`} text={`Status: ${status}`} onRemove={() => onStatusToggle(status)} />
         ))}
-
         {selectedAssignees.map((assignee) => (
-          <FilterBadge
-            key={`assignee-${assignee}`}
-            text={`Assignee: ${assignee}`}
-            onRemove={() => onAssigneeToggle(assignee)}
-          />
+          <FilterBadge key={`assignee-${assignee}`} text={`Assignee: ${assignee}`} onRemove={() => onAssigneeToggle(assignee)} />
         ))}
-
-        {(selectedPriorities.length > 0 ||
-          selectedStatuses.length > 0 ||
-          selectedAssignees.length > 0) && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-6 px-2 text-xs"
-            onClick={onClearFilters}
-          >
+        {(selectedStatuses.length > 0 || selectedAssignees.length > 0) && (
+          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onClearFilters}>
             Clear all
           </Button>
         )}
       </div>
     </div>
   );
-} 
+}

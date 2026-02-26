@@ -130,7 +130,7 @@ model Ticket {
   email      String?
   note       String?
   isComplete Boolean
-  priority   String
+  priority   String       @default("low")
   linked     Json?
   fromImap   Boolean
   Number     Int          @default(autoincrement())

@@ -43,7 +43,6 @@ export default function Tickets() {
     selectedPriorities,
     selectedStatuses,
     selectedAssignees,
-    handlePriorityToggle,
     handleStatusToggle,
     handleAssigneeToggle,
     clearFilters,
@@ -66,7 +65,6 @@ export default function Tickets() {
   const {
     updateTicketStatus,
     updateTicketAssignee,
-    updateTicketPriority,
     deleteTicket
   } = useTicketActions(token, refetch);
 
@@ -127,7 +125,6 @@ export default function Tickets() {
           selectedStatuses={selectedStatuses}
           selectedAssignees={selectedAssignees}
           users={users}
-          onPriorityToggle={handlePriorityToggle}
           onStatusToggle={handleStatusToggle}
           onAssigneeToggle={handleAssigneeToggle}
           onClearFilters={clearFilters}
@@ -150,7 +147,6 @@ export default function Tickets() {
           tickets={sortedTickets}
           onStatusChange={updateTicketStatus}
           onAssigneeChange={updateTicketAssignee}
-          onPriorityChange={updateTicketPriority}
           onDelete={user.isAdmin ? deleteTicket : undefined}
           users={users}
           currentUser={user}

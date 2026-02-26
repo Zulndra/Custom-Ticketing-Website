@@ -11,8 +11,6 @@ export default function OpenIssues() {
   const [data, setData] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const [selectedPriorities, setSelectedPriorities] = useState<string[]>([]);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedAssignees, setSelectedAssignees] = useState<string[]>([]);
 
@@ -20,21 +18,14 @@ export default function OpenIssues() {
     try {
       const response = await fetch(`/api/v1/tickets/open`, {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       });
-
       if (response.ok) {
-        const result = await response.json();
-        setData(result);
+        setData(await response.json());
       } else {
-        console.error("API failed:", response.status);
         setData({ tickets: [] });
       }
-    } catch (error) {
-      console.error("Error fetching tickets:", error);
+    } catch {
       setData({ tickets: [] });
     }
   }
@@ -43,21 +34,15 @@ export default function OpenIssues() {
     try {
       const response = await fetch(`/api/v1/users/all`, {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       });
-
       if (response.ok) {
         const result = await response.json();
         setUsers(result.users || []);
       } else {
-        console.error("Users API failed:", response.status);
         setUsers([]);
       }
-    } catch (error) {
-      console.error("Error fetching users:", error);
+    } catch {
       setUsers([]);
     }
   }
@@ -70,12 +55,6 @@ export default function OpenIssues() {
     }
     loadData();
   }, []);
-
-  const handlePriorityToggle = (priority: string) => {
-    setSelectedPriorities((prev) =>
-      prev.includes(priority) ? prev.filter((p) => p !== priority) : [...prev, priority]
-    );
-  };
 
   const handleStatusToggle = (status: string) => {
     setSelectedStatuses((prev) =>
@@ -90,29 +69,22 @@ export default function OpenIssues() {
   };
 
   const handleClearFilters = () => {
-    setSelectedPriorities([]);
     setSelectedStatuses([]);
     setSelectedAssignees([]);
   };
 
   const filteredTickets = data?.tickets && Array.isArray(data.tickets)
     ? data.tickets.filter((ticket: any) => {
-      const priorityMatch =
-        selectedPriorities.length === 0 ||
-        selectedPriorities.includes(ticket.priority?.toLowerCase());
-
-      const statusMatch =
-        selectedStatuses.length === 0 ||
-        selectedStatuses.includes(ticket.isComplete ? "closed" : "open");
-
-      const assigneeMatch =
-        selectedAssignees.length === 0 ||
-        (ticket.assignedTo
-          ? selectedAssignees.includes(ticket.assignedTo.name)
-          : selectedAssignees.includes("Unassigned"));
-
-      return priorityMatch && statusMatch && assigneeMatch;
-    })
+        const statusMatch =
+          selectedStatuses.length === 0 ||
+          selectedStatuses.includes(ticket.isComplete ? "closed" : "open");
+        const assigneeMatch =
+          selectedAssignees.length === 0 ||
+          (ticket.assignedTo
+            ? selectedAssignees.includes(ticket.assignedTo.name)
+            : selectedAssignees.includes("Unassigned"));
+        return statusMatch && assigneeMatch;
+      })
     : [];
 
   if (loading) {
@@ -129,11 +101,9 @@ export default function OpenIssues() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Open Issues</h1>
           <TicketFilters
-            selectedPriorities={selectedPriorities}
             selectedStatuses={selectedStatuses}
             selectedAssignees={selectedAssignees}
             users={users}
-            onPriorityToggle={handlePriorityToggle}
             onStatusToggle={handleStatusToggle}
             onAssigneeToggle={handleAssigneeToggle}
             onClearFilters={handleClearFilters}
@@ -143,7 +113,6 @@ export default function OpenIssues() {
         {filteredTickets.length === 0 ? (
           <div className="text-center py-12 bg-card rounded-lg border">
             <p className="text-muted-foreground text-lg">No open tickets found</p>
-            <p className="text-sm text-muted-foreground mt-2">No open issues at the moment</p>
           </div>
         ) : (
           <div className="bg-card shadow rounded-lg overflow-hidden border">
@@ -152,7 +121,6 @@ export default function OpenIssues() {
                 <thead className="bg-muted">
                   <tr>
                     <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-foreground">Title</th>
-                    <th className="hidden px-3 py-3.5 text-left text-sm font-semibold text-foreground lg:table-cell">Priority</th>
                     <th className="hidden px-3 py-3.5 text-left text-sm font-semibold text-foreground sm:table-cell">Status</th>
                     <th className="px-3 py-3.5 text-left text-sm font-semibold text-foreground">Created</th>
                     <th className="px-3 py-3.5 text-left text-sm font-semibold text-foreground">Assigned To</th>
@@ -168,17 +136,6 @@ export default function OpenIssues() {
                       <td className="py-4 pl-4 pr-3 text-sm font-medium text-foreground truncate max-w-[300px]">
                         {ticket.title}
                       </td>
-                      <td className="hidden px-3 py-4 text-sm lg:table-cell">
-                        {ticket.priority === "low" && (
-                          <span className="inline-flex rounded-md bg-blue-50 dark:bg-blue-950 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-600/20">Low</span>
-                        )}
-                        {ticket.priority === "normal" && (
-                          <span className="inline-flex rounded-md bg-green-50 dark:bg-green-950 px-2 py-1 text-xs font-medium text-green-700 dark:text-green-300 ring-1 ring-inset ring-green-600/20">Normal</span>
-                        )}
-                        {ticket.priority === "high" && (
-                          <span className="inline-flex rounded-md bg-red-50 dark:bg-red-950 px-2 py-1 text-xs font-medium text-red-700 dark:text-red-300 ring-1 ring-inset ring-red-600/20">High</span>
-                        )}
-                      </td>
                       <td className="hidden px-3 py-4 text-sm sm:table-cell">
                         <span className="inline-flex items-center gap-x-1.5 rounded-md bg-green-100 dark:bg-green-950 px-2 py-1 text-xs font-medium text-green-700 dark:text-green-300">
                           <svg className="h-1.5 w-1.5 fill-green-500" viewBox="0 0 6 6" aria-hidden="true">
@@ -193,9 +150,7 @@ export default function OpenIssues() {
                       <td className="px-3 py-4 text-sm text-muted-foreground max-w-[200px]">
                         {ticket.engineers && ticket.engineers.length > 0
                           ? ticket.engineers.map((e: any) => e.name).join(", ")
-                          : ticket.assignedTo
-                            ? ticket.assignedTo.name
-                            : "-"}
+                          : ticket.assignedTo ? ticket.assignedTo.name : "-"}
                       </td>
                     </tr>
                   ))}

@@ -11,7 +11,7 @@ import { sendTicketCreate } from "../lib/nodemailer/ticket/create";
 import { sendTicketStatus } from "../lib/nodemailer/ticket/status";
 import { assignedNotification } from "../lib/notifications/issue/assigned";
 import { commentNotification } from "../lib/notifications/issue/comment";
-import { priorityNotification } from "../lib/notifications/issue/priority";
+// import { priorityNotification } from "../lib/notifications/issue/priority";
 import {
   activeStatusNotification,
   statusUpdateNotification,
@@ -41,7 +41,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
         company,
         detail,
         title,
-        priority,
+        // priority,
         email,
         engineers,
         type,
@@ -55,7 +55,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
           name,
           title,
           detail: JSON.stringify(detail),
-          priority: priority ? priority : "low",
+          // priority: priority ? priority : "low",
           email,
           type: type ? type.toLowerCase() : "support",
           createdBy: createdBy
@@ -124,7 +124,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
             event: "ticket_created",
             id: ticket.id,
             title: ticket.title,
-            priority: ticket.priority,
+            // priority: ticket.priority,
             email: ticket.email,
             name: ticket.name,
             type: ticket.type,
@@ -160,7 +160,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
         company,
         detail,
         title,
-        priority,
+        // priority,
         email,
         engineer,
         type,
@@ -172,7 +172,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
           name,
           title,
           detail: JSON.stringify(detail),
-          priority: priority ? priority : "low",
+          // priority: priority ? priority : "low",
           email,
           type: type ? type.toLowerCase() : "support",
           createdBy: createdBy
@@ -230,7 +230,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
             event: "ticket_created",
             id: ticket.id,
             title: ticket.title,
-            priority: ticket.priority,
+            // priority: ticket.priority,
             email: ticket.email,
             name: ticket.name,
             type: ticket.type,
@@ -517,7 +517,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
       preHandler: requirePermission(["issue::update"]),
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { id, note, detail, title, priority, status, client }: any =
+      const { id, note, detail, title, status, client }: any =
         request.body;
 
       const user = await checkSession(request);
@@ -532,14 +532,14 @@ export function ticketRoutes(fastify: FastifyInstance) {
           detail,
           note,
           title,
-          priority,
+          // priority,
           status,
         },
       });
 
-      if (priority && issue!.priority !== priority) {
-        await priorityNotification(issue, user, issue!.priority, priority);
-      }
+      // if (priority && issue!.priority !== priority) {
+      //   await priorityNotification(issue, user, issue!.priority, priority);
+      // }
 
       if (status && issue!.status !== status) {
         await statusUpdateNotification(issue, user, status);
