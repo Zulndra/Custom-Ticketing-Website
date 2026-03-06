@@ -32,8 +32,8 @@ export default function Home() {
     }).then((res) => res.json()).then((res) => { setCompletedTickets(res.count); });
   }
 
-  async function getUnassginedTickets() {
-    await fetch(`/api/v1/data/tickets/unassigned`, {
+  async function getAllTickets() {
+    await fetch(`/api/v1/data/tickets/all`, {
       method: "GET",
       headers: { Authorization: `Bearer ${token}` },
     }).then((res) => res.json()).then((res) => { setUnassigned(res.count); });
@@ -53,7 +53,7 @@ export default function Home() {
   ];
 
   async function datafetch() {
-    Promise.all([fetchTickets(), getOpenTickets(), getCompletedTickets(), getUnassginedTickets()]);
+    Promise.all([fetchTickets(), getOpenTickets(), getCompletedTickets(), getAllTickets()]);
     setLoading(false);
   }
 
@@ -67,8 +67,8 @@ export default function Home() {
   }, [token]);
 
   return (
-    <div className="flex flex-col xl:flex-row p-8 justify-center w-full">
-      <div className="w-full xl:w-[70%] max-w-5xl">
+    <div className="flex flex-col xl:flex-row p-4 justify-center w-full">
+      <div className="w-full xl:w-full max-w-5xl">
         {!loading && (
           <>
             <div>

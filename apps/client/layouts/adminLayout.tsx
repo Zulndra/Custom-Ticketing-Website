@@ -158,9 +158,9 @@ export default function AdminLayout({ children }: any) {
                     <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-background px-6 pb-4">
                       <div className="flex align-middle flex-row h-14 items-center border-b-[1px]">
                         {/* <img className="h-8 w-auto" src="/logo.svg" alt="Workflow" /> */}
-                        <Link href="https://peppermint.sh">
-                          <span className="text-3xl ml-2  hover:text-green-600 font-bold ">
-                            Peppermint
+                        <Link href="/">
+                          <span className="text-3xl ml-2  hover:text-red-600 font-bold ">
+                            SEAMOLEC
                           </span>
                         </Link>
                       </div>
@@ -209,9 +209,9 @@ export default function AdminLayout({ children }: any) {
             <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-background pb-4">
               <div className="flex align-middle flex-row h-14 items-center border-b px-6">
                 {/* <img className="h-8 w-auto" src="/logo.svg" alt="Workflow" /> */}
-                <Link href="https://peppermint.sh">
-                  <span className="text-3xl ml-2  hover:text-green-600 font-bold ">
-                    Peppermint
+                <Link href="/">
+                  <span className="text-3xl ml-2  hover:text-red-600 font-bold ">
+                    SEAMOLEC
                   </span>
                 </Link>
               </div>

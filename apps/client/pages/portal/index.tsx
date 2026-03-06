@@ -41,6 +41,8 @@ export default function Home() {
 
   useEffect(() => {
     datafetch();
+    const interval = setInterval(() => fetchTickets(), 15000);
+    return () => clearInterval(interval);
   }, []);
 
   return (
